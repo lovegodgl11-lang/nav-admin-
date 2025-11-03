@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Nav admin </title><meta name="title" content="Nav admin "><meta name="description" content="Customer request "><meta charset="UTF-8">
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Nav admin </title><meta name="title" content="Nav admin "><meta name="description" content="Update pop up token app "><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
   "imports": {}
 }</script></head><body>
@@ -35,7 +35,7 @@
         }
         .sortable-header.sort-desc::after {
             opacity: 1;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath fill='currentColor' d='M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6-9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath fill='currentColor' d='M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z'/%3E%3C/svg%3E");
         }
         .chat-bubble { max-width: 75%; padding: 8px 12px; border-radius: 12px; }
         .chat-bubble.sent { background-color: #e5e7eb; color: #1f2937; align-self: flex-start; }
@@ -726,6 +726,7 @@
         function renderSettings() {
             const promoCodes = marketplaceSettings.promoCodes ? Object.values(marketplaceSettings.promoCodes) : [];
             const promotion = marketplaceSettings.promotion || {};
+            const tokenPromotion = marketplaceSettings.tokenAppPromotion || {};
 
             appContent.innerHTML = `
                 <h2 class="text-2xl font-bold mb-6">Marketplace Settings</h2>
@@ -810,11 +811,28 @@
                         </div>
                     </form>
                 </div>
+                 <div class="bg-white p-6 rounded-lg shadow mt-8">
+                    <h3 class="text-xl font-bold mb-4">Token App Welcome Popup</h3>
+                    <form id="token-promotion-form" class="space-y-4">
+                        <div>
+                            <label for="token-promotion-message" class="block text-sm font-medium text-gray-700">Popup Message</label>
+                            <textarea id="token-promotion-message" class="form-input mt-1 w-full" rows="4" placeholder="e.g., Urgent appointments will incur an extra charge.">${tokenPromotion.message || ''}</textarea>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="token-promotion-active" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" ${tokenPromotion.isActive ? 'checked' : ''}>
+                            <label for="token-promotion-active" class="ml-2 block text-sm text-gray-900">Show this message on the Token App</label>
+                        </div>
+                        <div class="flex justify-end pt-4">
+                            <button type="submit" class="bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg">Save Token App Message</button>
+                        </div>
+                    </form>
+                </div>
             `;
             // Attach handlers
             document.getElementById('commission-form').addEventListener('submit', saveCommissionSettings);
             document.getElementById('promo-form').addEventListener('submit', savePromoCode);
             document.getElementById('promotion-form').addEventListener('submit', savePromotionSettings);
+            document.getElementById('token-promotion-form').addEventListener('submit', saveTokenPromotionSettings);
         }
 
         // --- ACTION HANDLER ---
@@ -1137,6 +1155,25 @@
             } catch(err) {
                 console.error(err);
                 showToast('Error saving promotion settings.', 4000);
+            }
+        }
+
+        async function saveTokenPromotionSettings(e) {
+            e.preventDefault();
+            const message = document.getElementById('token-promotion-message').value.trim();
+            const isActive = document.getElementById('token-promotion-active').checked;
+            
+            if (isActive && !message) {
+                showToast("Please enter a message for the Token App before activating.", 4000);
+                return;
+            }
+
+            try {
+                await db.ref('marketplaceSettings/tokenAppPromotion').set({ message, isActive });
+                showToast('Token App promotion settings saved!');
+            } catch(err) {
+                console.error(err);
+                showToast('Error saving Token App promotion settings.', 4000);
             }
         }
 
